@@ -214,7 +214,7 @@ export function TopBar() {
             className="shrink-0 md:hidden short:hidden"
           />
         )}
-        <span className="shrink-0 md:hidden">{avatar}</span>
+        <span className="shrink-0 max-[359px]:hidden md:hidden">{avatar}</span>
         <div className="min-w-0 flex-1 md:hidden">
           <TitleTag
             data-hero-title={hero}
@@ -235,14 +235,17 @@ export function TopBar() {
   )
 }
 
-/** Visitante no celular: "Entrar" compacto no lugar do sino. */
+/** Visitante no celular: "Entrar" compacto no lugar do sino (só ícone abaixo de 400px, para o título não truncar). */
 function VisitorEnter() {
   const user = useCurrentUser()
   if (user) return null
   return (
-    <ButtonLink to="/login" variant="primary" size="sm" className="shrink-0 md:hidden">
-      Entrar
-    </ButtonLink>
+    <>
+      <IconLink to="/login" label="Entrar" icon={LogIn} variant="brand" className="shrink-0 min-[400px]:hidden" />
+      <ButtonLink to="/login" variant="primary" size="sm" icon={LogIn} className="shrink-0 max-[400px]:hidden md:hidden">
+        Entrar
+      </ButtonLink>
+    </>
   )
 }
 

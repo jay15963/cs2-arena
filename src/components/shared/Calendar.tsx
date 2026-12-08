@@ -180,12 +180,16 @@ export function Calendar({
           key={k}
           {...common}
           className={cn(
-            'relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-2xl bg-surface-2 transition-colors active:bg-surface-3',
-            isToday && !isSelected && 'ring-1 ring-brand/50 ring-inset',
-            isSelected && 'bg-brand text-brand-ink active:bg-brand-press',
+            // sem tailwind-merge: fundos exclusivos (nunca bg-surface-2 + bg-brand juntos)
+            'relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors',
+            isSelected
+              ? 'bg-brand text-brand-ink shadow-[0_0_0_1px_var(--color-brand),0_6px_20px_-6px_var(--color-brand)] active:bg-brand-press'
+              : isToday
+                ? 'bg-brand/15 text-brand ring-1 ring-brand/60 ring-inset active:bg-brand/25'
+                : 'bg-surface-2 active:bg-surface-3',
           )}
         >
-          <span className={cn('text-2xs font-semibold uppercase', isSelected ? 'text-brand-ink/70' : 'text-fg-subtle')}>
+          <span className={cn('text-2xs font-semibold uppercase', isSelected ? 'text-brand-ink/70' : isToday ? 'text-brand' : 'text-fg-subtle')}>
             {formatWeekdayShort(d)}
           </span>
           <span className="font-score text-lg">{d.getDate()}</span>
@@ -204,11 +208,16 @@ export function Calendar({
         className={cn(
           // min-w-0: sem ele, o min-h-11 passa pela proporção para a largura mínima (44px) e as 7 colunas
           // estouram a tela em ≤ 372px; com ele a célula fica com a largura da coluna e 44px de altura
-          'flex aspect-square min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] tabular-nums transition-colors active:bg-surface-3',
-          'md:aspect-auto md:min-h-28 md:items-stretch md:justify-start md:gap-1 md:bg-surface-2 md:p-2 md:text-left md:hover:bg-surface-3 2xl:min-h-32',
-          outside && 'text-fg-faint md:bg-transparent md:hover:bg-transparent',
-          isToday && !isSelected && 'ring-1 ring-brand/50 ring-inset',
-          isSelected && 'bg-brand text-brand-ink md:bg-brand md:hover:bg-brand-hover',
+          'flex aspect-square min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] tabular-nums transition-colors',
+          'md:aspect-auto md:min-h-28 md:items-stretch md:justify-start md:gap-1 md:p-2 md:text-left 2xl:min-h-32',
+          // fundos exclusivos (sem tailwind-merge)
+          isSelected
+            ? 'bg-brand text-brand-ink md:hover:bg-brand-hover'
+            : isToday
+              ? 'bg-brand/15 font-bold text-brand ring-1 ring-brand/60 ring-inset md:hover:bg-brand/25'
+              : outside
+                ? 'text-fg-faint'
+                : 'active:bg-surface-3 md:bg-surface-2 md:hover:bg-surface-3',
         )}
       >
         <span className="text-[13px] md:text-xs md:font-semibold">{d.getDate()}</span>
@@ -243,28 +252,23 @@ export function Calendar({
               {formatMonthYear(view === 'week' ? weekStart : selected)}
             </h3>
             <div className="flex items-center gap-1 md:order-3">
+              <Button size="sm" variant="secondary" onClick={() => select(today, true)}>
+                Hoje
+              </Button>
               <IconButton label={view === 'week' ? 'Semana anterior' : 'Mês anterior'} icon={ChevronLeft} onClick={() => shift(-1)} />
               <IconButton label={view === 'week' ? 'Próxima semana' : 'Próximo mês'} icon={ChevronRight} onClick={() => shift(1)} />
             </div>
-            <div className="flex basis-full items-center gap-2 md:order-2 md:ms-auto md:basis-auto">
-              <SegmentedControl
-                label="Visualização"
-                value={view}
-                onChange={setView}
-                block
-                className="flex-1 md:w-48 md:flex-none"
-                options={[
-                  { value: 'week', label: 'Semana' },
-                  { value: 'month', label: 'Mês' },
-                ]}
-              />
-              <Button size="sm" variant="secondary" onClick={() => select(today, true)} className="md:hidden">
-                Hoje
-              </Button>
-            </div>
-            <Button size="sm" variant="secondary" onClick={() => select(today, true)} className="max-md:hidden md:order-4">
-              Hoje
-            </Button>
+            <SegmentedControl
+              label="Visualização"
+              value={view}
+              onChange={setView}
+              block
+              className="basis-full md:order-2 md:ms-auto md:w-48 md:basis-auto"
+              options={[
+                { value: 'week', label: 'Semana' },
+                { value: 'month', label: 'Mês' },
+              ]}
+            />
           </div>
 
           {view === 'week' ? (

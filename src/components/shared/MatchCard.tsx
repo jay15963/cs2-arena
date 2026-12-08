@@ -169,11 +169,11 @@ function RowNeutral({ match, teamA, teamB, myTeamId, now, to, className }: Match
         viewTransition
         aria-label={label}
         className={cn(
-          'hidden h-14 grid-cols-[4.5rem_minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-surface-2 px-3 shadow-card transition-colors hover:bg-surface-3 active:bg-surface-3 @md:grid',
+          'hidden h-14 grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-surface-2 px-3 shadow-card transition-colors hover:bg-surface-3 active:bg-surface-3 @md:grid',
           live && 'shadow-[inset_2px_0_0_var(--color-live)]',
         )}
       >
-        <span className="min-w-0 text-xs text-fg-subtle tabular-nums">
+        <span className="min-w-0 text-xs whitespace-nowrap text-fg-subtle tabular-nums">
           {state === 'scheduled' || state === 'pending' ? (
             match.scheduledAt ? (
               <time dateTime={match.scheduledAt} className="flex flex-col leading-4">
@@ -184,7 +184,11 @@ function RowNeutral({ match, teamA, teamB, myTeamId, now, to, className }: Match
               'A definir'
             )
           ) : (
-            <MatchStatusPill match={match} myTeamId={myTeamId} now={now} short />
+            <>
+              {/* estreito: só ícone (tooltip + texto oculto); largo: rótulo curto inteiro, nunca truncado */}
+              <MatchStatusPill match={match} myTeamId={myTeamId} now={now} iconOnly className="@xl:hidden" />
+              <MatchStatusPill match={match} myTeamId={myTeamId} now={now} short className="@max-xl:hidden" />
+            </>
           )}
         </span>
         <span className="flex min-w-0 items-center justify-end gap-2 text-right">

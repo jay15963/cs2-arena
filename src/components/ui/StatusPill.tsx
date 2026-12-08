@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CircleAlert, type LucideIcon } from 'lucide-react'
+import { CircleAlert, CircleDot, type LucideIcon } from 'lucide-react'
 import type {
   DisputeStatus,
   ID,
@@ -40,11 +40,13 @@ export interface StatusPillProps {
   title?: string
   /** Substitui a cor calculada (classes completas). */
   colorClassName?: string
+  /** Só ícone/ponto (containers estreitos): o rótulo vira texto para leitor de tela e tooltip. Nunca trunca. */
+  iconOnly?: boolean
   className?: string
 }
 
 /** Base da pílula de status (DESIGN §5.4): sempre texto + ícone/ponto, nunca só cor. */
-export function StatusPill({ label, tone = 'neutral', solid, outlined, dashed, icon: Icon, dot, strike, title, colorClassName, className }: StatusPillProps) {
+export function StatusPill({ label, tone = 'neutral', solid, outlined, dashed, icon: Icon, dot, strike, title, colorClassName, iconOnly, className }: StatusPillProps) {
   const color = colorClassName
     ? colorClassName
     : dashed
@@ -54,6 +56,30 @@ export function StatusPill({ label, tone = 'neutral', solid, outlined, dashed, i
       : outlined
         ? outlineCls.pending
         : toneCls[tone]
+  if (iconOnly) {
+    const text = typeof label === 'string' ? label : undefined
+    const Glyph = Icon ?? CircleDot
+    return (
+      <span
+        title={title ?? text}
+        className={cn(
+          'inline-grid size-6 shrink-0 place-items-center rounded-full forced-colors:outline forced-colors:outline-1',
+          color,
+          className,
+        )}
+      >
+        {dot ? (
+          <span aria-hidden className="relative inline-flex size-2">
+            {dot === 'ping' && <span className="absolute inset-0 rounded-full bg-current animate-live-ping motion-reduce:hidden" />}
+            <span className={cn('relative size-2 rounded-full bg-current', dot === 'urgent' && 'animate-urgent motion-reduce:animate-none')} />
+          </span>
+        ) : (
+          <Glyph className="size-3.5" strokeWidth={2.25} aria-hidden />
+        )}
+        <span className="sr-only">{label}</span>
+      </span>
+    )
+  }
   return (
     <span
       title={title}
@@ -87,6 +113,8 @@ export interface MatchStatusPillProps {
   short?: boolean
   /** Tag do vencedor para o tooltip de W.O. */
   walkoverWinnerTag?: string
+  /** Só ícone com tooltip/aria (rótulo curto vira texto oculto). */
+  iconOnly?: boolean
   className?: string
 }
 
@@ -116,11 +144,16 @@ export function matchPillProps(state: MatchUiState, short = false, walkoverWinne
   }
 }
 
-export function MatchStatusPill({ match, myTeamId, now, short, walkoverWinnerTag, className }: MatchStatusPillProps) {
+export function MatchStatusPill({ match, myTeamId, now, short, walkoverWinnerTag, iconOnly, className }: MatchStatusPillProps) {
   const state = deriveMatchState(match, { myTeamId, now })
-  const props = matchPillProps(state, short, walkoverWinnerTag)
+  const props = matchPillProps(state, short || iconOnly, walkoverWinnerTag)
   if (state === 'walkover' && !match.result?.winnerId) props.title = 'Duplo W.O.'
-  return <StatusPill {...props} className={className} />
+  if (iconOnly) {
+    // tooltip com o rótulo completo
+    const full = matchPillProps(state, false, walkoverWinnerTag)
+    props.title = props.title ?? (typeof full.label === 'string' ? full.label : undefined)
+  }
+  return <StatusPill {...props} iconOnly={iconOnly} className={className} />
 }
 
 /* ───────── Campeonato ───────── */

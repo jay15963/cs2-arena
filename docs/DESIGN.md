@@ -266,8 +266,8 @@ ficam a 1,55:1. Esses pares **nunca** se diferenciam só pela cor: "Ao vivo" sem
 
 | Token | Valor | Uso |
 |---|---|---|
-| `ct` | `#7FA2E8` | Lado CT nas parciais (7,0:1). O #5D79AE medido na HLTV dá só 4,1:1 e foi clareado. |
-| `t` | `#DE9B35` | Lado TR nas parciais (7,6:1) |
+| `side-ct` | `#7FA2E8` | Lado CT nas parciais (7,0:1). O #5D79AE medido na HLTV dá só 4,1:1 e foi clareado. |
+| `side-t` | `#DE9B35` | Lado TR nas parciais (7,6:1). Prefixo `side-` porque um token `t` geraria `.border-t { border-color }` e quebraria todo `border-t border-line` |
 | `gold` / `gold-ink` | `#DEA905` / `#503D00` | Pílula de 1º lugar (4,9:1) |
 | `silver` / `silver-ink` | `#C0C0C0` / `#404040` | Pílula de 2º lugar (5,7:1; o #525252 da HLTV dava 4,3:1) |
 | `bronze` / `bronze-ink` | `#CD7F32` / `#3D1E02` | Pílula de 3º lugar (4,8:1; o #522B04 da HLTV dava 3,9:1) |
@@ -534,7 +534,7 @@ Animações nomeadas (keyframes na §2.15): `animate-live-ping` (1,6s), `animate
 /* ───────── Variantes do projeto ─────────
    (pointer-fine / pointer-coarse, motion-reduce, open, starting, backdrop e aria-* já são nativas do v4) */
 @custom-variant standalone (@media (display-mode: standalone));
-@custom-variant short (@media (orientation: landscape) and (max-height: 31.25rem));
+@custom-variant short (@media (orientation: landscape) and (max-height: 31.25rem) and (width < 80rem));
 
 /* Ângulo animável (borda conic de partida ao vivo / final) */
 @property --angle {
@@ -598,9 +598,9 @@ Animações nomeadas (keyframes na §2.15): `animate-live-ping` (1,6s), `animate
   --color-admin: #E879F9;     --color-admin-fg: #F0ABFC;
   --color-danger: #DC2626;    --color-danger-hover: #B91C1C;
 
-  /* Jogo */
-  --color-ct: #7FA2E8;
-  --color-t: #DE9B35;
+  /* Jogo: lados CT/T (prefixo side- porque `--color-t` colidiria com o utilitário `border-t`) */
+  --color-side-ct: #7FA2E8;
+  --color-side-t: #DE9B35;
 
   /* Pódio */
   --color-gold: #DEA905;   --color-gold-ink: #503D00;
@@ -1092,7 +1092,7 @@ com as paradas `#FFDF9D → #B77B45`, e o ícone usa `<Trophy color="url(#g-gold
 | `xl` | 1280px | 1280–1535px | **Sidebar de 256px** (recolhível para 72px) + topbar; sala em 3 colunas; bento de 12 colunas; gutter de 32px |
 | `2xl` | 1536px | 1536–1919px | Painel direito de 320px (Início e Minhas partidas); conteúdo com no máximo 1440px |
 | `3xl` | 1920px | ≥ 1920px | Conteúdo com no máximo 1600px, cards da chave com 240px, grids até 4 colunas |
-| `short:` | landscape e altura ≤ 500px | celular deitado | Bottom nav vira **rail compacto** (sem rótulos, itens de 48px, §3.3), o hambúrguer sai do header (está no rail), o header perde o subtítulo e o CTA fixo encosta na safe area (`--nav-offset` = só a safe area) |
+| `short:` | landscape, altura ≤ 500px e largura < 1280px | celular deitado | Bottom nav vira **rail compacto** (sem rótulos, itens de 48px, §3.3), o hambúrguer sai do header (está no rail), o header perde o subtítulo e o CTA fixo encosta na safe area (`--nav-offset` = só a safe area) |
 
 ### 3.2 Mobile (< 768px)
 
@@ -1374,9 +1374,11 @@ dizem "Campeonatos".
 ```tsx
 <Link to={target} viewTransition aria-label={label /* ex.: "Partida: check-in aberto contra FNX, 2 pendências" */}
   className="group relative flex h-full flex-col items-center justify-end pb-2 text-2xs leading-none font-semibold text-brand">
+  {/* anel do check-in: irmão ANTERIOR do círculo (dentro dele, o translate do círculo cria um contexto de
+      empilhamento e o -z-10 cobriria o botão); `.checkin-ring` gira o ângulo do conic, não o elemento */}
+  {checkinOpen && <span aria-hidden className="checkin-ring absolute -top-[1.625rem] left-1/2 size-[4.25rem] -translate-x-1/2 rounded-full" />}
   {/* círculo fora do fluxo: topo 20px acima da barra, centro alinhado à coluna */}
   <span className="absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full bg-brand-gradient text-brand-ink shadow-fab ring-4 ring-bg transition-transform duration-100 group-active:scale-[0.94]">
-    {checkinOpen && <span aria-hidden className="absolute -inset-1.5 -z-10 rounded-full bg-[conic-gradient(var(--color-brand),var(--color-flame),transparent_70%,var(--color-brand))] animate-spin-slow motion-reduce:animate-none" />}
     <Swords className="size-7" strokeWidth={2.25} aria-hidden />
     {pending > 0 && <CountBadge n={pending} className="absolute -right-1 -top-1" style={{ '--badge-ring': 'var(--color-bg)' }} />}
     {isLive && <span aria-hidden className="absolute -left-0.5 -top-0.5 size-3 rounded-full bg-live ring-2 ring-bg" />}
@@ -2952,7 +2954,7 @@ export const scrollBehavior = () => (q?.matches ? 'auto' : 'smooth') as ScrollBe
 | Card interativo | hover (`pointer-fine`) | `-translate-y-0.5`, mais `shadow-card-hover` e o spotlight seguindo o cursor | 200ms `ease-out` | só a sombra muda |
 | Bottom nav | troca de aba | o ícone vai de traço 1.75 para 2.25, a pílula `bg-brand/14` (elemento separado do ícone, §4.1) cresce de `scale-x-50` para `scale-x-100` com fade, e a cor do rótulo muda | 200ms `ease-standard` | troca seca |
 | Botão central | press | `active:scale-[0.94]` | 100ms | — |
-| Botão central | check-in aberto | anel cônico girando (`animate-spin-slow`, 2,5s) | contínuo enquanto durar a janela | anel estático |
+| Botão central | check-in aberto | anel cônico girando (`.checkin-ring`, 2,5s) | contínuo enquanto durar a janela | anel estático |
 | Badge de contagem | o número aumenta | `animate-badge-pop` (escala 0,6 → 1,15 → 1) | 240ms `ease-out-expo` | aparece direto |
 | Tabs | troca de aba | o indicador de 2px desliza (`translate-x` e `scale-x` medidos da aba ativa, §5.7) | 280ms `ease-out-expo` | troca seca |
 | Drawer | abrir e fechar | `translate-x` de −100% para 0, com o scrim em fade | 280ms `ease-drawer` / 200ms `ease-accel` | aparece direto |
@@ -3404,7 +3406,7 @@ export default defineConfig({
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:title" content="CS2 Arena" />
     <meta property="og:description" content="Campeonatos amadores de Counter-Strike 2." />
-    <meta property="og:image" content="og-image.png" /> <!-- 1200×630 em public/; Discord e WhatsApp pedem URL absoluta: troque no deploy -->
+    <meta property="og:image" content="og-image.png" /> <!-- 1200×630 em public/; Discord e WhatsApp pedem URL absoluta: o vite.config.ts troca pelo SITE_URL do deploy -->
     <!-- manifest, theme-color, favicons e apple-touch-icon são injetados pelo vite-plugin-pwa (pwaAssets) -->
     <style>html,body{background:#0A0B0F}</style> <!-- evita o flash branco antes do CSS -->
   </head>
@@ -3685,6 +3687,7 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/   # '/cs2-arena/' (ou '/' com domínio próprio)
+          SITE_URL: ${{ steps.pages.outputs.base_url }}      # URL absoluta do og:image (vite.config.ts)
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist

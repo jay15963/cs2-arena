@@ -1,0 +1,586 @@
+/* src/styles/index.css — CS2 Arena · Tailwind CSS v4.3 · "Dark esports" */
+@import "tailwindcss";
+
+/* ───────── Variantes do projeto ─────────
+   (pointer-fine / pointer-coarse, motion-reduce, open, starting, backdrop e aria-* já são nativas do v4) */
+@custom-variant standalone (@media (display-mode: standalone));
+@custom-variant short (@media (orientation: landscape) and (max-height: 31.25rem) and (width < 80rem));
+
+/* Ângulo animável (borda conic de partida ao vivo / final) */
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* `static`: emite todas as variáveis, porque o CSS abaixo as usa via var() */
+@theme static {
+  /* Paleta exclusiva do projeto: remove zinc/amber/… do Tailwind */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Breakpoints extras (sm 40rem, md 48rem, lg 64rem, xl 80rem e 2xl 96rem continuam) */
+  --breakpoint-xs: 22.5rem;  /* 360px */
+  --breakpoint-3xl: 120rem;  /* 1920px */
+
+  /* Fontes (carregadas em main.tsx) */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Saira Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Superfícies */
+  --color-bg: #0A0B0F;
+  --color-surface-1: #0F1117;
+  --color-surface-2: #14171F;
+  --color-surface-3: #1B1F29;
+  --color-surface-4: #242936;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.12);
+  --color-control: #646A7A;
+  --color-scrim: rgb(0 0 0 / 0.6);
+
+  /* Texto */
+  --color-fg: #F4F4F5;
+  --color-fg-muted: #B3B6BF;
+  --color-fg-subtle: #8E93A0;
+  --color-fg-faint: #585D6A;
+
+  /* Marca */
+  --color-brand: #FFB21A;
+  --color-brand-hover: #FFC247;
+  --color-brand-press: #E89B00;
+  --color-brand-soft: #FFCB5C;
+  --color-brand-ink: #1A1206;
+  --color-flame: #FF6B1A;
+
+  /* Status: base (preenchimento/anel/ponto) e -fg (texto) */
+  --color-win: #22C55E;       --color-win-fg: #4ADE80;      --color-win-ink: #052E16;
+  --color-loss: #EF4444;      --color-loss-fg: #F87171;
+  --color-draw: #94A3B8;      --color-draw-fg: #CBD5E1;
+  --color-live: #F43F5E;      --color-live-fg: #FB7185;     --color-live-solid: #E11D48;
+  --color-pending: #FFB21A;   --color-pending-fg: #FFCB5C;
+  --color-dispute: #F97316;   --color-dispute-fg: #FB923C;
+  --color-info: #38BDF8;      --color-info-fg: #7DD3FC;
+  --color-success: #34D399;   --color-success-fg: #6EE7B7;
+  --color-neutral: #94A3B8;   --color-neutral-fg: #CBD5E1;
+  --color-highlight: #A78BFA; --color-highlight-fg: #C4B5FD;
+  --color-admin: #E879F9;     --color-admin-fg: #F0ABFC;
+  --color-danger: #DC2626;    --color-danger-hover: #B91C1C;
+
+  /* Jogo: lados CT/T (prefixo side- porque `--color-t` colidiria com o utilitário `border-t`) */
+  --color-side-ct: #7FA2E8;
+  --color-side-t: #DE9B35;
+
+  /* Pódio */
+  --color-gold: #DEA905;   --color-gold-ink: #503D00;
+  --color-silver: #C0C0C0; --color-silver-ink: #404040;
+  --color-bronze: #CD7F32; --color-bronze-ink: #3D1E02;
+
+  /* Faixas de Elo */
+  --color-tier-1: #71717A;
+  --color-tier-2: #22C55E;
+  --color-tier-3: #FACC15;
+  --color-tier-4: #FB923C;
+  --color-tier-5: #F43F5E;
+
+  /* Tipografia extra (text-xs…text-5xl padrão continuam) */
+  --text-3xs: 0.625rem;   --text-3xs--line-height: 0.875rem;
+  --text-2xs: 0.6875rem;  --text-2xs--line-height: 1rem;
+  --text-body: 0.9375rem; --text-body--line-height: 1.5rem;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.12em;
+  --text-overline--font-weight: 600;
+  --text-h3: 1.125rem; --text-h3--line-height: 1.5rem; --text-h3--font-weight: 600;
+  --text-h2: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 700;
+  --text-h1: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h1--font-weight: 800;
+  --text-display: clamp(2.25rem, 1.5rem + 3.5vw, 4.25rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 800;
+  --text-score-sm: 0.9375rem; --text-score-sm--line-height: 1;
+  --text-score-md: 1.5rem;    --text-score-md--line-height: 1;
+  --text-score-lg: clamp(2.5rem, 2rem + 2.5vw, 3.5rem); --text-score-lg--line-height: 1;
+  --text-stat: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);   --text-stat--line-height: 1;
+
+  /* Sombras e glows */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.10), 0 12px 40px -16px rgb(255 140 26 / 0.35);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-glow: 0 8px 32px -8px rgb(255 122 26 / 0.40);   /* sem anel: a borda vem do frame-* */
+  --shadow-cta: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 30px -10px rgb(255 140 26 / 0.60);
+  --shadow-fab: 0 8px 24px -4px rgb(255 140 26 / 0.55);
+  --shadow-live: 0 8px 28px -10px rgb(244 63 94 / 0.45);   /* sem anel: a borda vem do frame-live */
+
+  /* Easings */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /* Animações */
+  --animate-live-ping: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-shimmer: shimmer 1.2s linear infinite;
+  --animate-fade-up: fade-up 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-badge-pop: badge-pop 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-spin-slow: spin-slow 2.5s linear infinite;
+  --animate-border-spin: border-spin 4s linear infinite;
+  --animate-urgent: urgent 1s ease-in-out infinite;
+
+  @keyframes live-ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    80%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes badge-pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+  @keyframes border-spin { to { --angle: 360deg; } }
+  @keyframes urgent { 50% { opacity: 0.55; } }
+}
+
+/* ───────── Layout, camadas e gradientes (fora do @theme de propósito) ───────── */
+:root {
+  color-scheme: dark;
+  --header-h: 3.5rem;
+  --header-total: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  --nav-h: 4rem;
+  --nav-offset: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  --cta-h: 3.5rem;
+  --rail-w: 5rem;
+  --sidebar-w: 16rem;
+  --sidebar-w-collapsed: 4.5rem;
+  --aside-w: 20rem;
+  --gutter: 1rem;
+  --sticky-top: var(--header-total);
+
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-nav: 40;
+  --z-toast: 60;
+  --z-tooltip: 70;
+  --z-progress: 80;
+
+  --gradient-brand: linear-gradient(135deg, #FFC247 0%, #FF9A1F 55%, #FF6B1A 100%);
+  --gradient-gold: linear-gradient(180deg, #FFDF9D, #B77B45);
+  --gradient-silver: linear-gradient(180deg, #E8EAEE, #8B93A1);
+  --gradient-bronze: linear-gradient(180deg, #F2B48A, #8A4B2A);
+}
+@media (width >= 40rem) { :root { --gutter: 1.5rem; } }
+@media (width >= 48rem) { :root { --header-h: 4rem; } }
+@media (width >= 80rem) { :root { --gutter: 2rem; } }
+/* Sem bottom nav (rail/sidebar ou celular deitado): só a safe area ocupa a borda de baixo */
+@media (width >= 48rem), (orientation: landscape) and (max-height: 31.25rem) and (width < 80rem) {
+  :root { --nav-offset: env(safe-area-inset-bottom, 0px); }
+}
+/* Alto contraste pedido pelo sistema (§7.8) */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: rgb(255 255 255 / 0.2);
+    --color-line-strong: rgb(255 255 255 / 0.28);
+    --color-fg-subtle: #B3B6BF;
+  }
+}
+
+/* ───────── Utilitários do projeto ───────── */
+@utility font-heading {
+  font-family: var(--font-display);
+  font-stretch: 87.5%;
+  text-transform: uppercase;
+}
+@utility font-score {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+@utility pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@utility pl-safe { padding-left: env(safe-area-inset-left, 0px); }
+@utility pr-safe { padding-right: env(safe-area-inset-right, 0px); }
+@utility px-gutter {
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+/* Sangria até a borda da tela anulando o px-gutter do pai (trilhos, barras sticky full-bleed).
+   Espelha o max() do px-gutter: no iPhone em paisagem a safe area lateral é maior que o gutter. */
+@utility bleed-x {
+  margin-left: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px)));
+}
+/* Par do bleed-x em trilhos com snap: o primeiro item encaixa alinhado ao conteúdo, não à borda */
+@utility scroll-px-gutter {
+  scroll-padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  scroll-padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+@utility pb-nav-safe { padding-bottom: calc(var(--nav-offset) + 1.5rem); }
+/* página com CTA fixo: reserva também a altura do CTA */
+@utility pb-cta-safe { padding-bottom: calc(var(--nav-offset) + var(--cta-h) + 2.25rem); }
+@utility bottom-above-nav { bottom: calc(var(--nav-offset) + 0.75rem); }
+@utility bg-brand-gradient { background-image: var(--gradient-brand); }
+/* Banner gerado (§2.7): --c1/--c2 vêm de tournament.bannerColors via style */
+@utility banner-generated {
+  background-color: var(--color-surface-1);
+  background-image:
+    linear-gradient(to bottom, transparent 60%, var(--color-surface-2)),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 10px),
+    radial-gradient(70% 120% at 0% 0%, color-mix(in oklab, var(--c1, #FF9A1F) 45%, #0A0B0F), transparent 70%),
+    radial-gradient(60% 120% at 100% 100%, color-mix(in oklab, var(--c2, #FF6B1A) 45%, #0A0B0F), transparent 70%);
+}
+/* Acento de seção (§2.16): barra âmbar inclinada antes do título */
+@utility accent-bar {
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.25rem;
+    height: 0.875em;
+    margin-inline-end: 0.5rem;
+    vertical-align: -0.05em;
+    border-radius: 1px;
+    background: var(--gradient-brand);
+    transform: skewX(-14deg);
+  }
+}
+@utility bg-ambient {
+  background-image:
+    radial-gradient(60% 50% at 50% -10%, rgb(255 140 26 / 0.14), transparent 70%),
+    radial-gradient(40% 35% at 0% 0%, rgb(255 107 26 / 0.08), transparent 70%);
+}
+@utility glass {
+  background-color: rgb(15 17 23 / 0.8);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* ───────── Base ───────── */
+@layer base {
+  html {
+    background-color: var(--color-bg); /* o Safari 26 tinge as barras a partir daqui (ignora theme-color) */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  ::selection { background-color: rgb(255 178 26 / 0.3); color: var(--color-fg); }
+  table { font-variant-numeric: tabular-nums; }
+  button, a, [role="button"], summary, label { touch-action: manipulation; }
+  html {
+    /* foco e âncoras nunca ficam sob as barras fixas (WCAG 2.4.11) */
+    scroll-padding-top: calc(var(--header-total) + 1rem);
+    scroll-padding-bottom: calc(var(--nav-offset) + 1rem);
+  }
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: 16px; } /* evita o zoom do iOS no foco */
+  }
+  @media (pointer: fine) {
+    * { scrollbar-width: thin; scrollbar-color: #2A2F3B transparent; }
+    /* reserva a calha da barra de rolagem: abrir um dialog (overflow: hidden) não desloca o layout */
+    html { scrollbar-gutter: stable; }
+  }
+}
+
+/* ───────── Componentes com pseudo-elementos ───────── */
+@layer components {
+  /* Fallback do vidro */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background-color: rgb(15 17 23 / 0.97); }
+  }
+
+  /* Grain global (opcional) */
+  .app-grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Spotlight de borda: o grid pai (.spotlight-group) atualiza --mx/--my */
+  .spotlight { position: relative; isolation: isolate; }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(255 178 26 / 0.55), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight-group:hover .spotlight::before { opacity: 1; }
+  }
+
+  /* Moldura em gradiente (card em destaque). Nome "frame-*" para não colidir com utilitários border-{cor}.
+     ATENÇÃO À CASCATA: este bloco está em @layer components, e utilitários (@layer utilities) vencem.
+     Um card com moldura NÃO pode levar bg-surface-2 nem bg-linear-to-b: o background-image do utilitário
+     apagaria a moldura. Por isso cada frame-* já traz o preenchimento completo (sheen do topo + surface-2),
+     e o Card usa `cardShape` + frame-* em vez de `cardShape` + `cardFill` (§5.2). */
+  .frame-brand {
+    border: 1px solid transparent;
+    background:
+      radial-gradient(80% 60% at 100% 0%, rgb(255 178 26 / 0.10), transparent 60%) padding-box,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035), transparent 40%) padding-box,
+      linear-gradient(var(--color-surface-2), var(--color-surface-2)) padding-box,
+      linear-gradient(135deg, rgb(255 194 71 / 0.6), rgb(255 107 26 / 0.15) 45%, rgb(255 255 255 / 0.06)) border-box;
+  }
+  .frame-gold {
+    border: 1px solid transparent;
+    background:
+      radial-gradient(80% 60% at 50% 0%, rgb(255 223 157 / 0.08), transparent 60%) padding-box,
+      linear-gradient(var(--color-surface-2), var(--color-surface-2)) padding-box,
+      var(--gradient-gold) border-box;
+  }
+
+  /* Anel cônico do check-in aberto (§4.2): gira o ângulo do gradiente, não o elemento, então o anel mantém a
+     forma do botão (círculo ou retângulo arredondado). Vai como irmão ANTERIOR do botão, atrás dele: dentro do
+     botão, o transform do botão (translate/scale) criaria um contexto de empilhamento e o anel o cobriria. */
+  .checkin-ring {
+    pointer-events: none;
+    background: conic-gradient(from var(--angle), var(--color-brand), var(--color-flame), transparent 70%, var(--color-brand));
+    animation: border-spin 2.5s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .checkin-ring { animation: none; }
+  }
+
+  /* Borda girando (partida ao vivo / final) */
+  .frame-live {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035), transparent 40%) padding-box,
+      linear-gradient(var(--color-surface-2), var(--color-surface-2)) padding-box,
+      conic-gradient(from var(--angle), rgb(255 255 255 / 0.06) 80%, var(--color-live) 86%, var(--color-flame) 90%, var(--color-live) 94%, rgb(255 255 255 / 0.06)) border-box;
+    animation: var(--animate-border-spin);
+  }
+
+  /* Cantoneiras de HUD (§2.16): só em heróis. Usa ::after, livre nos heróis (o ::before é do spotlight) */
+  .hud-corners { position: relative; }
+  .hud-corners::after {
+    content: "";
+    position: absolute;
+    inset: 0.75rem;
+    pointer-events: none;
+    border-radius: inherit;
+    --c: rgb(255 255 255 / 0.18);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 14px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / 1px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 14px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 1px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 14px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 1px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 14px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 1px 14px no-repeat;
+  }
+
+  /* Padrão listrado de disputa */
+  .stripes-dispute {
+    background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgb(249 115 22 / 0.07) 6px 12px);
+  }
+
+  /* Skeleton */
+  .skeleton {
+    border-radius: 0.5rem;
+    background-color: rgb(255 255 255 / 0.06);
+    background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Drawer lateral (<dialog class="drawer">) */
+  dialog.drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: min(86vw, 20rem);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--color-line);
+    border-radius: 0 1rem 1rem 0;
+    background: var(--color-surface-1);
+    color: inherit;
+    overscroll-behavior: contain;
+    translate: -100% 0;
+    /* saída: valores do estado fechado (200ms, acelerando) */
+    transition: translate 200ms var(--ease-accel), overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+  /* entrada: valores do estado aberto (280ms, desacelerando) */
+  dialog.drawer[open] {
+    translate: 0 0;
+    transition: translate 280ms var(--ease-drawer), overlay 280ms allow-discrete, display 280ms allow-discrete;
+  }
+  @starting-style { dialog.drawer[open] { translate: -100% 0; } }
+
+  /* Sheet responsivo (<dialog class="sheet">): de baixo no mobile, centralizado no md+ */
+  dialog.sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 40rem;
+    max-height: calc(100dvh - 4rem);
+    padding: 0;
+    border: 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--color-surface-3);
+    color: inherit;
+    box-shadow: var(--shadow-raised);
+    overscroll-behavior: contain;
+    translate: 0 100%;
+    transition: translate 320ms var(--ease-drawer), overlay 320ms allow-discrete, display 320ms allow-discrete;
+  }
+  dialog.sheet[open] { translate: 0 0; }
+  @starting-style { dialog.sheet[open] { translate: 0 100%; } }
+  @media (width >= 48rem) {
+    dialog.sheet {
+      inset: 0;
+      margin: auto;
+      width: calc(100% - 3rem);
+      max-width: var(--sheet-max, 30rem);
+      max-height: min(85dvh, 48rem);
+      border-radius: 1rem;
+      translate: none;
+      opacity: 0;
+      scale: 0.96;
+      transition: opacity 200ms var(--ease-standard), scale 200ms var(--ease-standard), overlay 200ms allow-discrete, display 200ms allow-discrete;
+    }
+    dialog.sheet[open] { opacity: 1; scale: 1; }
+    @starting-style { dialog.sheet[open] { opacity: 0; scale: 0.96; } }
+  }
+
+  /* Backdrop comum */
+  dialog.drawer::backdrop,
+  dialog.sheet::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    transition: background-color 280ms, overlay 280ms allow-discrete, display 280ms allow-discrete;
+  }
+  dialog.drawer[open]::backdrop,
+  dialog.sheet[open]::backdrop {
+    background-color: var(--color-scrim);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  @starting-style {
+    dialog.drawer[open]::backdrop,
+    dialog.sheet[open]::backdrop { background-color: rgb(0 0 0 / 0); }
+  }
+  html:has(dialog[open]) { overflow: hidden; } /* trava o scroll do fundo */
+
+  /* Teclado virtual aberto: esconde a bottom nav e os CTAs fixos (só em touch) */
+  @media (pointer: coarse) {
+    body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus) :is(.bottom-nav, .sticky-cta) {
+      transform: translateY(calc(100% + 6rem));
+    }
+  }
+
+  /* Região de toasts: fica acima da nav e, se houver CTA fixo, acima dele (nunca cobre o CTA) */
+  .toast-region { bottom: calc(var(--nav-offset) + 0.75rem); }
+  body:has(.sticky-cta) .toast-region { bottom: calc(var(--nav-offset) + var(--cta-h) + 1.5rem); }
+  @media (width >= 48rem) {
+    .toast-region, body:has(.sticky-cta) .toast-region { bottom: 1.5rem; }
+  }
+}
+
+/* ───────── Complementos do app shell e do UI kit ───────── */
+@layer components {
+  /* Reset do popover nativo (menus ancorados, §5.26): a posição é calculada no componente */
+  .popover-panel {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+  }
+  .popover-panel:not(:popover-open) { display: none; }
+
+  /* Campo numérico sem setas nativas (NumberStepper / ScoreStepper) */
+  .no-spinners { -moz-appearance: textfield; appearance: textfield; }
+  .no-spinners::-webkit-inner-spin-button,
+  .no-spinners::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Máscara de fade nas bordas de trilhos roláveis (abas, chips, carrossel) */
+  .fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 24px), transparent);
+  }
+
+  /* Sem moldura/sombra no Alto Contraste do Windows: devolve uma borda real (§7.8) */
+  @media (forced-colors: active) {
+    .frame-brand, .frame-gold, .frame-live { border-color: CanvasText; }
+  }
+}
+
+/* ───────── Transições de rota (View Transitions, §6.3) ───────── */
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in  { from { opacity: 0; transform: translateY(8px); } }
+::view-transition-old(root) { animation: 160ms var(--ease-accel) both vt-out; }
+::view-transition-new(root) { animation: 240ms var(--ease-out-expo) both vt-in; }
+
+/* As barras ficam paradas: só o conteúdo troca */
+.app-header  { view-transition-name: app-header; }
+.bottom-nav  { view-transition-name: bottom-nav; }
+.app-rail    { view-transition-name: app-rail; }
+.app-sidebar { view-transition-name: app-sidebar; }
+::view-transition-group(app-header), ::view-transition-group(bottom-nav),
+::view-transition-group(app-rail), ::view-transition-group(app-sidebar) { animation: none; }
+
+/* Barra de carregamento de rota (NavProgress): avança rápido e desacelera, sem chegar ao fim */
+@keyframes nav-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(0.9); }
+}
+
+/* ───────── Movimento reduzido ───────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

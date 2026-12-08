@@ -331,6 +331,11 @@ export interface MatchResult {
   matchUrl?: string
   decidedAt: ISODate
   decidedBy?: ID
+  /**
+   * Variação de Elo aplicada por este resultado (A e B). Ausente em byes e W.O. (que não mexem no Elo).
+   * Permite desfazer o Elo ao corrigir um resultado e reconstruir o Elo de temporadas passadas.
+   */
+  eloDelta?: { A: number; B: number }
 }
 
 export type MatchEventType =
